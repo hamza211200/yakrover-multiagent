@@ -1,10 +1,13 @@
 from fastapi import FastAPI
-from robot.yakrover import YakRover
+from manager.rover_manager import RoverManager
 
 app = FastAPI()
 
-rover = YakRover()
+manager = RoverManager()
 
+selected_rover = manager.assign_available_rover()
+
+rover = manager.get_rover(selected_rover)
 
 @app.get("/status")
 def status():

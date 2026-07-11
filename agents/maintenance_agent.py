@@ -4,18 +4,10 @@ class MaintenanceAgent:
 
         actions = []
 
-        for alert in alerts:
+        if "LOW_BATTERY" in alerts:
+            actions.append("GO_TO_CHARGING_STATION")
 
-            if alert == "LOW_BATTERY":
-
-                actions.append(
-                    "GO_TO_CHARGING_STATION"
-                )
-
-            elif alert == "HIGH_TEMPERATURE":
-
-                actions.append(
-                    "COOL_DOWN_SYSTEM"
-                )
+        if "HIGH_TEMPERATURE" in alerts:
+            actions.append("COOL_DOWN_SYSTEM")
 
         return actions

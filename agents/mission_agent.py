@@ -2,31 +2,43 @@ class MissionAgent:
 
     def __init__(self):
 
-        self.missions = [
-            "Warehouse_A",
-            "Warehouse_B",
-            "Warehouse_C"
-        ]
-
         self.current_mission = None
+        self.saved_mission = None
+        self.mission_status = "IDLE"
 
-    def assign_next_mission(self):
+    def assign_mission(self, destination):
 
-        if len(self.missions) == 0:
-
-            return None
-
-        self.current_mission = self.missions.pop(0)
+        self.current_mission = destination
+        self.mission_status = "ACTIVE"
 
         return {
-            "mission": self.current_mission,
-            "status": "MISSION_ASSIGNED"
+            "mission": destination,
+            "status": self.mission_status
         }
 
     def get_current_mission(self):
 
         return self.current_mission
 
-    def mission_completed(self):
+    def get_status(self):
 
-        self.current_mission = None
+        return self.mission_status
+
+    def pause_mission(self):
+
+        self.saved_mission = self.current_mission
+        self.mission_status = "PAUSED"
+
+    def resume_mission(self):
+
+        self.current_mission = self.saved_mission
+        self.saved_mission = None
+        self.mission_status = "ACTIVE"
+
+    def complete_mission(self):
+
+        self.mission_status = "COMPLETED"
+
+    def get_saved_mission(self):
+
+        return self.saved_mission

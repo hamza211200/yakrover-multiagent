@@ -19,7 +19,7 @@ mission = MissionAgent()
 # Assign Initial Mission
 
 
-mission_info = mission.assign_next_mission()
+mission_info = mission.assign_mission("Warehouse_A")
 
 print("\n========== MISSION ==========")
 print(mission_info)
@@ -27,7 +27,7 @@ print(mission_info)
 destination = mission.get_current_mission()
 
 print("\nMISSION EXECUTION:")
-mission_result = navigation.execute(destination)
+mission_result = navigation.move(destination)
 print(mission_result)
 
 print("=============================\n")
@@ -55,44 +55,108 @@ while True:
     }
 
     # Execute maintenance action if required
+
+
     if "GO_TO_CHARGING_STATION" in actions:
 
-        navigation_result = navigation.execute("ChargingStation")
+        print("\n========== AUTONOMOUS MAINTENANCE ==========")
+        print("LOW BATTERY DETECTED")
+
+        # Save mission only once
+        if mission.get_saved_mission() is None:
+            mission.pause_mission()
+
+        print(f"Saved Mission: {mission.get_saved_mission()}")
+
+        # Move to Charging Station
+        print("\nMoving to Charging Station...")
+
+        navigation_result = navigation.move("ChargingStation")
+        print(navigation_result)
+
+        # Wait until rover reaches Charging Station
+        while True:
+
+            charging_status = requests.get(
+                "http://127.0.0.1:8000/status"
+            ).json()
+
+            print("Current Location:",
+                charging_status["location"])
+
+            if charging_status["location"] == "ChargingStation":
+
+                print("\nCharging Station reached.")
+
+                print("STEP 1 - Calling recharge API")
+
+                recharge_result = navigation.recharge()
+
+                print("STEP 2 - Recharge completed")
+                print(recharge_result)
+
+                break
+
+            time.sleep(2)
+
+        print("STEP 3 - Restoring saved mission")
+
+        destination = mission.get_saved_mission()
+
+        print("Saved Mission:", destination)
+
+        print("STEP 4 - Returning to mission")
+
+        navigation_result = navigation.move(destination)
+
+        print(navigation_result)
+
+        print("STEP 5 - Clearing saved mission")
+
+        mission.resume_mission()
+
+        print("Mission resumed successfully.")
+
+    print("===========================================")
 
     print("\n========== SYSTEM STATUS ==========")
 
-    print("\nSTATUS:")
-    print(status)
+    print("\n========== MULTI-AGENT SYSTEM ==========")
 
-    if status["location"] == mission.get_current_mission():
-        print("\nMission Completed!")
-        mission.mission_completed()
-        next_mission = mission.assign_next_mission()
-        
-        if next_mission:
-            print("\nNEXT MISSION:")
-            print(next_mission)
+    print("\nMISSION AGENT")
+    print("---------------------------------------")
+    print("Current Mission :", mission.get_current_mission())
+    print("Mission Status  :", mission.get_status())
 
-            navigation.execute(mission.get_current_mission())
-        else:
-            print("\nAll missions completed.")
-            break
+    print("\nMONITORING AGENT")
+    print("---------------------------------------")
+    print("Battery         :", status["battery"], "%")
+    print("Temperature     :", status["temperature"], "°C")
+    print("Location        :", status["location"])
+    print("Rover State     :", status["state"])
 
-    print("\nCURRENT MISSION:")
-    print(mission.get_current_mission())
 
-    print("\nROVER STATE:")
-    print(status["state"])
+    if status["state"] == "MOVING":
+        print("Travel Status   : Rover is travelling to destination...")
 
-    print("\nALERTS:")
-    print(alerts)
+    elif status["state"] == "INSPECTION":
+        print("Travel Status   : Destination reached. Performing inspection...")
 
-    print("\nACTIONS:")
-    print(actions)
+    elif status["state"] == "CHARGING":
+        print("Travel Status   : Charging battery...")
 
-    print("\nNAVIGATION:")
+    elif status["state"] == "IDLE":
+        print("Travel Status   : Waiting for next mission.")
+
+    print("\nMAINTENANCE AGENT")
+    print("---------------------------------------")
+    print("Alerts          :", alerts)
+    print("Actions         :", actions)
+
+    print("\nNAVIGATION AGENT")
+    print("---------------------------------------")
     print(navigation_result)
 
-    print("===================================")
+    print("\n========================================")
 
     time.sleep(5)

@@ -1,4 +1,6 @@
 import random
+import threading
+import time
 
 
 class YakRover:
@@ -7,10 +9,13 @@ class YakRover:
         self.battery = 100
         self.location = "Base Station"
         self.state = "IDLE"
+        self.busy = False
+        self.current_mission = None     
 
     def get_status(self):
 
-        self.battery = max(0, self.battery - random.randint(0, 3))
+        if self.state != "CHARGING":
+            self.battery = max(0, self.battery - random.randint(0, 3))
 
         return {
             "battery": self.battery,
@@ -19,24 +24,57 @@ class YakRover:
             "state": self.state
         }
 
-    def move(self, destination):
-        self.state = "MOVING"
+    def _travel(self, destination):
+
+        print(f"Rover travelling to {destination}...")
+
+        time.sleep(5)
+
         self.location = destination
-        self.battery = max(0, self.battery - 10)
         self.state = "INSPECTION"
+
+        print(f"Rover arrived at {destination}")
+
+    def move(self, destination):
+        self.busy = True
+        self.current_mission = destination
+        self.state = "MOVING"
+
+        self.battery = max(0, self.battery - 10)
+
+        thread = threading.Thread(
+            target=self._travel,
+            args=(destination,),
+            daemon=True
+        )
+
+        thread.start()
+
         return {
             "message": f"Moving to {destination}"
         }
+
     def recharge(self):
 
+        self.state = "CHARGING"
+
+        time.sleep(2)
+
         self.battery = 100
+
+        self.state = "IDLE"
 
         return {
             "message": "Battery Recharged"
         }
-    
+
     def complete_mission(self):
+
         self.state = "MISSION_COMPLETED"
+
+        self.busy = False
+        self.current_mission = None
+
         return {
             "message": "Mission Completed"
         }
