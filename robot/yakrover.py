@@ -78,3 +78,10 @@ class YakRover:
         return {
             "message": "Mission Completed"
         }
+    
+    def ready_for_next_mission(self):
+        self.state = "IDLE"
+
+        return {
+        "message": "Ready for next mission"
+        }

@@ -1,0 +1,26 @@
+[
+    {
+        "timestamp": "2026-07-20 02:36:52",
+        "event": "Mission assigned: Warehouse_A"
+    },
+    {
+        "timestamp": "2026-07-20 02:36:52",
+        "event": "Rover started moving to Warehouse_A"
+    },
+    {
+        "timestamp": "2026-07-20 02:36:58",
+        "event": "Inspection started"
+    },
+    {
+        "timestamp": "2026-07-20 02:37:03",
+        "event": "Inspection completed"
+    },
+    {
+        "timestamp": "2026-07-20 02:37:03",
+        "event": "Mission completed"
+    },
+    {
+        "timestamp": "2026-07-20 02:37:03",
+        "event": "Rover ready for next mission"
+    }
+]

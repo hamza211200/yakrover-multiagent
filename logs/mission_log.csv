@@ -1,0 +1,7 @@
+timestamp,event
+2026-07-20 02:36:52,Mission assigned: Warehouse_A
+2026-07-20 02:36:52,Rover started moving to Warehouse_A
+2026-07-20 02:36:58,Inspection started
+2026-07-20 02:37:03,Inspection completed
+2026-07-20 02:37:03,Mission completed
+2026-07-20 02:37:03,Rover ready for next mission
